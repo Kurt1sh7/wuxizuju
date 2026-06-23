@@ -1,0 +1,891 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+
+<meta name="format-detection" content="telephone=no,email=no,address=no"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="default"/>
+<meta name="theme-color" content="#f6f1e8"/>
+<meta property="og:title" content="今日无锡有局"/>
+<meta property="og:description" content="本地人发局，本地人举手。无锡本地组局小程序 Demo"/>
+<meta property="og:image" content="./share-card.png"/>
+<meta property="og:type" content="website"/>
+
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>无锡组局小程序 - 发局页 Demo</title>
+<style>
+:root{--bg:#f6f1e8;--paper:#fffaf0;--white:#fffdf7;--ink:#23201c;--muted:#766d62;--line:#eadfce;--green:#244b3a;--orange:#d56b2a;--orange2:#ffefe3;--shadow:0 10px 26px rgba(45,36,24,.09)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue",Arial,sans-serif;color:var(--ink);display:flex;justify-content:center}
+.phone{width:390px;min-height:100vh;background:var(--bg);border-left:1px solid #eee;border-right:1px solid #eee;position:relative}
+.status{height:36px;display:flex;align-items:end;justify-content:space-between;padding:0 18px 6px;font-size:12px}
+.content{padding:12px 14px 88px}
+.page{display:none}.page.active{display:block}
+.board{background:linear-gradient(145deg,#fffaf0,#fff7e5);border:1px solid var(--line);border-radius:24px;padding:18px 16px;box-shadow:var(--shadow);position:relative;overflow:hidden}.board:before{content:"";position:absolute;right:-26px;top:-26px;width:110px;height:110px;border-radius:50%;background:rgba(213,107,42,.12)}
+.kicker{font-size:12px;color:var(--orange);font-weight:800;margin-bottom:5px}.title{font-size:26px;font-weight:900;letter-spacing:-.6px}.sub{margin-top:8px;font-size:13px;color:var(--muted);line-height:1.45}.stats{margin-top:13px;display:flex;gap:8px}.pill{background:white;border:1px solid var(--line);border-radius:999px;padding:7px 10px;color:var(--green);font-size:12px;font-weight:800}
+.head{display:flex;align-items:center;justify-content:space-between;margin:18px 2px 10px}.head h2{font-size:18px;margin:0;font-weight:900}.head button{border:1px solid var(--line);background:#fff;border-radius:999px;color:var(--green);padding:8px 12px;font-weight:900}
+.pin-wrap{display:flex;gap:10px;overflow-x:auto;padding-bottom:6px}.pin-wrap::-webkit-scrollbar{display:none}.pin{min-width:270px;background:var(--green);color:#fff;border-radius:20px;padding:13px 14px;box-shadow:0 10px 24px rgba(36,75,58,.18)}.pin.fire{background:#8b3d18}.pin.ad{background:#26231f}.pin-top{display:flex;justify-content:space-between;color:rgba(255,255,255,.78);font-size:12px}.pin-title{font-size:16px;font-weight:900;margin-top:7px;line-height:1.25}.pin-meta{font-size:12px;color:rgba(255,255,255,.78);margin-top:7px}.flame{display:inline-block;animation:flicker .8s infinite alternate ease-in-out}@keyframes flicker{from{transform:scale(1) rotate(-4deg)}to{transform:scale(1.13) rotate(5deg)}}
+.filter{display:flex;gap:7px;overflow-x:auto;margin:8px 0 12px}.chip,.opt,.tag{border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 12px;font-size:13px;font-weight:800;color:#5d554b;white-space:nowrap}.chip.on,.opt.on,.tag.on{background:var(--green);color:white;border-color:var(--green)}
+.feed{display:flex;flex-direction:column;gap:10px}.card{background:var(--white);border:1px solid var(--line);border-radius:22px;padding:13px;box-shadow:0 7px 18px rgba(45,36,24,.06)}.card-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:9px}.person{display:flex;align-items:center;gap:8px}.avatar{width:30px;height:30px;border-radius:50%;background:#ead8bd;display:flex;align-items:center;justify-content:center;font-weight:900;color:var(--green)}.who{font-size:13px;font-weight:900}.who span{color:var(--muted);font-weight:600}.badge{font-size:11px;color:var(--orange);background:var(--orange2);border-radius:999px;padding:5px 7px;font-weight:900}.main{display:flex;gap:10px}.icon{width:42px;height:42px;border-radius:16px;background:#f2eadc;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:22px;flex:0 0 42px}.body{flex:1}.card-title{font-size:17px;line-height:1.25;font-weight:900;margin-bottom:5px}.meta{font-size:12.5px;color:var(--muted);line-height:1.45}.tags{margin-top:8px;display:flex;gap:6px;flex-wrap:wrap}.mini{font-size:11px;background:#f4ecde;color:#695f53;border-radius:999px;padding:5px 7px;font-weight:800}.mini.hot{color:#9c3c16;background:#ffe7d8}.actions{margin-top:11px;display:flex;gap:8px;justify-content:space-between}.ghost{border:none;background:#f7f0e6;color:#6d6258;border-radius:999px;padding:9px 13px;font-weight:900}.raise{border:none;background:var(--orange);color:white;border-radius:999px;padding:9px 17px;font-weight:900;box-shadow:0 6px 14px rgba(213,107,42,.22)}
+.publish-top{background:var(--white);border:1px solid var(--line);border-radius:24px;padding:16px;box-shadow:var(--shadow)}.publish-top .title{font-size:25px}.ticket{margin-top:12px;display:flex;justify-content:space-between;background:#f6ecdc;border:1px solid var(--line);border-radius:16px;padding:10px 12px;color:var(--green);font-size:13px;font-weight:900}
+.step{margin-top:12px;background:var(--white);border:1px solid var(--line);border-radius:22px;padding:14px;box-shadow:0 7px 18px rgba(45,36,24,.06)}.step-title{display:flex;align-items:center;gap:8px;font-size:17px;font-weight:900;margin-bottom:10px}.num{width:24px;height:24px;border-radius:50%;background:var(--green);color:white;display:flex;align-items:center;justify-content:center;font-size:13px;flex:0 0 24px}.type-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.type{border:1px solid var(--line);background:#fff;border-radius:18px;padding:12px;text-align:left;min-height:78px}.type.on{border-color:var(--green);background:#eef5ef}.big{font-size:22px;margin-bottom:4px}.name{font-size:15px;font-weight:900}.desc{margin-top:3px;color:var(--muted);font-size:11.5px;line-height:1.35}.row{display:flex;gap:8px;flex-wrap:wrap}.field{margin:12px 0}.label{font-size:13px;font-weight:900;margin-bottom:8px;color:#51483f}.area{width:100%;min-height:76px;border:1px solid var(--line);border-radius:16px;padding:12px;font-family:inherit;font-size:14px;resize:none;outline:none}.dt{flex:1;min-width:130px;border:1px solid var(--line);background:#fff;border-radius:16px;padding:11px 12px;font-family:inherit;font-size:14px;color:var(--ink);outline:none}.warn{margin-top:8px;background:#fff3e4;border:1px solid #f2d1a7;color:#8c4c1b;border-radius:14px;padding:9px 10px;font-size:12px;line-height:1.45}.preview{border:1px dashed #d8c9b5;background:#fff;border-radius:20px;padding:13px}.publish-actions{position:sticky;bottom:76px;margin-top:14px;display:flex;gap:10px;background:rgba(246,241,232,.92);backdrop-filter:blur(10px);padding-top:10px}.btn{flex:1;height:46px;border:none;border-radius:16px;font-weight:900;font-size:15px}.btn.sec{background:#eee2d1;color:#5c5148}.btn.pri{background:var(--orange);color:white;box-shadow:0 8px 18px rgba(213,107,42,.22)}.rules{margin-top:10px;color:var(--muted);font-size:12px;line-height:1.45}
+
+.hand-top{
+  background:var(--white);
+  border:1px solid var(--line);
+  border-radius:24px;
+  padding:16px;
+  box-shadow:var(--shadow);
+}
+.hand-title{
+  font-size:25px;
+  line-height:1.12;
+  font-weight:900;
+  letter-spacing:-.6px;
+}
+.hand-sub{
+  margin-top:7px;
+  font-size:13px;
+  line-height:1.45;
+  color:var(--muted);
+}
+.hand-ticket{
+  margin-top:12px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  background:#f6ecdc;
+  border:1px solid var(--line);
+  border-radius:16px;
+  padding:10px 12px;
+  color:var(--green);
+  font-size:13px;
+  font-weight:900;
+}
+.hand-tabs{
+  margin:14px 0 12px;
+  background:#efe4d3;
+  border:1px solid var(--line);
+  border-radius:18px;
+  padding:4px;
+  display:flex;
+  gap:4px;
+}
+.hand-tab{
+  flex:1;
+  border:none;
+  border-radius:14px;
+  padding:10px 8px;
+  font-size:14px;
+  font-weight:900;
+  background:transparent;
+  color:#675d52;
+}
+.hand-tab.on{
+  background:#fffdf7;
+  color:var(--orange);
+  box-shadow:0 4px 12px rgba(45,36,24,.07);
+}
+.hand-panel{display:none}
+.hand-panel.on{display:block}
+.status-line{
+  margin-top:8px;
+  display:flex;
+  gap:7px;
+  flex-wrap:wrap;
+}
+.status-pill{
+  font-size:11px;
+  border-radius:999px;
+  padding:5px 7px;
+  background:#f4ecde;
+  color:#695f53;
+  font-weight:800;
+}
+.status-pill.active{
+  background:#ffe7d8;
+  color:#9c3c16;
+}
+.note-box{
+  margin:10px 0;
+  background:#fffaf0;
+  border:1px solid var(--line);
+  color:var(--muted);
+  border-radius:16px;
+  padding:10px 12px;
+  font-size:12px;
+  line-height:1.45;
+}
+.group-card{
+  background:var(--white);
+  border:1px solid var(--line);
+  border-radius:22px;
+  padding:13px;
+  box-shadow:0 7px 18px rgba(45,36,24,.06);
+  margin-bottom:11px;
+}
+.group-title-row{
+  display:flex;
+  justify-content:space-between;
+  align-items:flex-start;
+  gap:8px;
+  margin-bottom:10px;
+}
+.group-title{
+  font-size:17px;
+  line-height:1.25;
+  font-weight:900;
+}
+.group-meta{
+  margin-top:4px;
+  font-size:12.5px;
+  color:var(--muted);
+}
+.person-row{
+  border-top:1px solid var(--line);
+  padding-top:10px;
+  margin-top:10px;
+}
+.person-line{
+  display:flex;
+  align-items:flex-start;
+  justify-content:space-between;
+  gap:8px;
+}
+.person-info{
+  display:flex;
+  gap:8px;
+  min-width:0;
+}
+.person-text{
+  min-width:0;
+}
+.person-name{
+  font-size:13px;
+  font-weight:900;
+}
+.person-msg{
+  margin-top:3px;
+  font-size:12px;
+  color:var(--muted);
+  line-height:1.35;
+}
+.handle-actions{
+  display:flex;
+  gap:6px;
+  flex-wrap:wrap;
+  margin-top:9px;
+}
+.handle-btn{
+  border:none;
+  border-radius:999px;
+  padding:8px 10px;
+  font-size:12px;
+  font-weight:900;
+  background:#f7f0e6;
+  color:#62584d;
+}
+.handle-btn.primary{
+  background:var(--orange);
+  color:white;
+}
+.handle-btn.green{
+  background:var(--green);
+  color:white;
+}
+
+
+.mine-top{
+  background:var(--white);
+  border:1px solid var(--line);
+  border-radius:24px;
+  padding:16px;
+  box-shadow:var(--shadow);
+  position:relative;
+  overflow:hidden;
+}
+.mine-top:before{
+  content:"";
+  position:absolute;
+  right:-28px;
+  top:-28px;
+  width:108px;
+  height:108px;
+  border-radius:50%;
+  background:rgba(213,107,42,.1);
+}
+.mine-row{
+  position:relative;
+  z-index:1;
+  display:flex;
+  align-items:center;
+  gap:12px;
+}
+.mine-avatar{
+  width:54px;
+  height:54px;
+  border-radius:20px;
+  background:#ead8bd;
+  color:var(--green);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:22px;
+  font-weight:900;
+  flex:0 0 54px;
+}
+.mine-name{
+  font-size:22px;
+  font-weight:900;
+  line-height:1.15;
+}
+.mine-role{
+  margin-top:4px;
+  display:inline-flex;
+  align-items:center;
+  border-radius:999px;
+  background:#eef5ef;
+  color:var(--green);
+  padding:5px 8px;
+  font-size:12px;
+  font-weight:900;
+}
+.mine-status{
+  position:relative;
+  z-index:1;
+  margin-top:13px;
+  display:flex;
+  gap:8px;
+  flex-wrap:wrap;
+}
+.mine-status .stat{
+  background:#fff;
+  border:1px solid var(--line);
+  border-radius:999px;
+  padding:7px 10px;
+  font-size:12px;
+  font-weight:900;
+  color:#5d554b;
+}
+.quota-grid{
+  margin-top:12px;
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:10px;
+}
+.quota-card{
+  background:var(--white);
+  border:1px solid var(--line);
+  border-radius:20px;
+  padding:13px;
+  box-shadow:0 7px 18px rgba(45,36,24,.06);
+}
+.quota-label{
+  font-size:12px;
+  color:var(--muted);
+  font-weight:900;
+}
+.quota-num{
+  margin-top:5px;
+  font-size:27px;
+  line-height:1;
+  font-weight:900;
+  color:var(--green);
+}
+.quota-desc{
+  margin-top:7px;
+  font-size:11.5px;
+  color:var(--muted);
+  line-height:1.35;
+}
+.mine-module{
+  margin-top:12px;
+  background:var(--white);
+  border:1px solid var(--line);
+  border-radius:22px;
+  padding:14px;
+  box-shadow:0 7px 18px rgba(45,36,24,.06);
+}
+.module-head{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-bottom:10px;
+}
+.module-title{
+  font-size:17px;
+  font-weight:900;
+}
+.module-more{
+  border:none;
+  background:#f7f0e6;
+  color:#62584d;
+  border-radius:999px;
+  padding:7px 10px;
+  font-size:12px;
+  font-weight:900;
+}
+.my-game{
+  border-top:1px solid var(--line);
+  padding-top:10px;
+  margin-top:10px;
+}
+.my-game:first-of-type{
+  border-top:none;
+  padding-top:0;
+  margin-top:0;
+}
+.my-game-title{
+  display:flex;
+  justify-content:space-between;
+  gap:8px;
+  align-items:flex-start;
+}
+.my-game-name{
+  font-size:15px;
+  font-weight:900;
+  line-height:1.25;
+}
+.my-game-meta{
+  margin-top:4px;
+  color:var(--muted);
+  font-size:12.5px;
+  line-height:1.4;
+}
+.progress-wrap{
+  margin-top:9px;
+  background:#f2e8d9;
+  border-radius:999px;
+  height:8px;
+  overflow:hidden;
+}
+.progress-bar{
+  height:100%;
+  background:var(--orange);
+  border-radius:999px;
+}
+.mine-actions{
+  margin-top:10px;
+  display:flex;
+  gap:8px;
+}
+.mine-btn{
+  border:none;
+  border-radius:999px;
+  padding:9px 12px;
+  font-size:13px;
+  font-weight:900;
+  background:#f7f0e6;
+  color:#62584d;
+}
+.mine-btn.primary{
+  background:var(--orange);
+  color:white;
+  box-shadow:0 6px 14px rgba(213,107,42,.2);
+}
+.promo-card{
+  background:linear-gradient(145deg,#244b3a,#315f4a);
+  color:white;
+  border-radius:20px;
+  padding:14px;
+  position:relative;
+  overflow:hidden;
+}
+.promo-card:after{
+  content:"";
+  position:absolute;
+  right:-24px;
+  bottom:-30px;
+  width:100px;
+  height:100px;
+  border-radius:50%;
+  background:rgba(255,255,255,.09);
+}
+.promo-kicker{
+  font-size:12px;
+  color:rgba(255,255,255,.75);
+  font-weight:900;
+}
+.promo-title{
+  margin-top:5px;
+  font-size:18px;
+  line-height:1.25;
+  font-weight:900;
+}
+.promo-sub{
+  margin-top:7px;
+  color:rgba(255,255,255,.78);
+  font-size:12.5px;
+  line-height:1.45;
+}
+.promo-btn{
+  margin-top:12px;
+  border:none;
+  background:#fff;
+  color:var(--green);
+  border-radius:999px;
+  padding:9px 13px;
+  font-weight:900;
+}
+.setting-list{
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+}
+.setting-item{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  background:#fffaf0;
+  border:1px solid var(--line);
+  border-radius:16px;
+  padding:12px;
+  font-size:14px;
+  font-weight:900;
+}
+.setting-item span{
+  color:var(--muted);
+  font-size:13px;
+}
+
+.tabs{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:390px;height:68px;background:rgba(255,250,240,.94);backdrop-filter:blur(14px);border-top:1px solid var(--line);display:flex;justify-content:space-around;align-items:center}.tab{color:#8a8176;font-size:11px;font-weight:800;display:flex;flex-direction:column;align-items:center;gap:3px;width:25%;cursor:pointer}.tab .ico{font-size:20px}.tab.active{color:var(--orange)}.tab.publish{margin-top:-18px}.tab.publish .ico{width:48px;height:48px;border-radius:50%;background:var(--orange);color:white;display:flex;align-items:center;justify-content:center;box-shadow:0 8px 18px rgba(213,107,42,.25);font-size:25px}.tab.publish.active .ico{background:var(--green)}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:82px;background:#25211d;color:white;padding:10px 14px;border-radius:999px;font-size:13px;display:none;z-index:10;max-width:330px;text-align:center}.toast.show{display:block}
+
+.wechat-share-note{
+  position:fixed;
+  left:50%;
+  transform:translateX(-50%);
+  top:8px;
+  z-index:999;
+  background:rgba(35,32,28,.82);
+  color:white;
+  font-size:11px;
+  padding:6px 10px;
+  border-radius:999px;
+  display:none;
+}
+@media (max-width: 480px){
+  .wechat-share-note.show{display:block}
+}
+
+</style>
+</head>
+<body>
+<div class="wechat-share-note" id="wechatShareNote">微信内打开 Demo 预览版</div>
+<div class="phone">
+  <div class="status"><span>9:41</span><span>●●● 5G 🔋</span></div>
+  <div class="content">
+    <div class="page active" id="home">
+      <section class="board">
+        <div class="kicker">今日局单</div>
+        <div class="title">今日无锡有局</div>
+        <div class="sub">本地人发局，本地人举手。看到想来的，先举个手。</div>
+        <div class="stats"><div class="pill">24 个正在组</div><div class="pill">8 个还缺人</div></div>
+      </section>
+      <div class="head"><h2>今日置顶</h2><button onclick="toast('置顶位预留给广告/快成局')">投放</button></div>
+      <div class="pin-wrap">
+        <div class="pin"><div class="pin-top"><span>👑 置顶组局</span><span>打牌</span></div><div class="pin-title">滨湖麻将娱乐局，缺 1 位</div><div class="pin-meta">今晚 8:30｜茶室 AA｜12 人举手</div></div>
+        <div class="pin fire"><div class="pin-top"><span><span class="flame">🔥</span> 快成局</span><span>运动</span></div><div class="pin-title">新体羽毛球，差 2 人开打</div><div class="pin-meta">明晚 7:00｜新手友好｜5 人举手</div></div>
+        <div class="pin ad"><div class="pin-top"><span>📌 广告位</span><span>本地合作</span></div><div class="pin-title">这里预留给本地活动 / 场地方</div><div class="pin-meta">支持置顶、品牌曝光、局头推荐</div></div>
+      </div>
+      <div class="head"><h2>本地人喊的局</h2><button onclick="toast('筛选弹窗在正式版展开')">找局</button></div>
+      <div class="filter">
+        <button class="chip on">全部</button><button class="chip">今天</button><button class="chip">明天及以后</button><button class="chip">缺人中</button>
+      </div>
+      <div class="feed" id="feed"></div>
+    </div>
+
+    <div class="page" id="publish">
+      <section class="publish-top">
+        <div class="title">你想喊个什么局？</div>
+        <div class="sub">像在微信群里喊人一样，填几项就能生成一张局卡片。</div>
+        <div class="ticket"><span>🎫 你还有 3 次发局机会</span><span>成局返 1 张</span></div>
+      </section>
+
+      <div class="step">
+        <div class="step-title"><span class="num">1</span> 先选个大概类型</div>
+        <div class="type-grid">
+          <button class="type on" data-cat="cards" onclick="selectCat(this)"><div class="big">🎲</div><div class="name">打牌桌游</div><div class="desc">麻将、掼蛋、卡牌、桌游</div></button>
+          <button class="type" data-cat="night" onclick="selectCat(this)"><div class="big">🌙</div><div class="name">夜生活</div><div class="desc">KTV、清吧、夜宵、Livehouse</div></button>
+          <button class="type" data-cat="sport" onclick="selectCat(this)"><div class="big">👟</div><div class="name">运动搭子</div><div class="desc">羽毛球、台球、篮球、夜跑</div></button>
+          <button class="type" data-cat="circle" onclick="selectCat(this)"><div class="big">✨</div><div class="name">兴趣圈子</div><div class="desc">三坑、宠物、钓鱼、Citywalk</div></button>
+        </div>
+        <div class="row" id="subtypes" style="margin-top:10px"></div>
+        <div class="warn" id="warn">平台仅支持娱乐棋牌/桌游社交，禁止赌博、抽水、现金局。</div>
+      </div>
+
+      <div class="step">
+        <div class="step-title"><span class="num">2</span> 把局说清楚</div>
+        <div class="field"><div class="label">什么时候？</div><div class="row"><input class="dt" id="dateInput" type="date" onchange="pickDateTime()"/><input class="dt" id="timeInput" type="time" onchange="pickDateTime()"/></div></div>
+        <div class="field"><div class="label">在哪一片？</div><div class="row" id="area"><button class="opt on" onclick="pick(this,'area')">滨湖</button><button class="opt" onclick="pick(this,'area')">梁溪</button><button class="opt" onclick="pick(this,'area')">新吴</button><button class="opt" onclick="pick(this,'area')">惠山</button><button class="opt" onclick="pick(this,'area')">锡山</button><button class="opt" onclick="pick(this,'area')">经开</button></div></div>
+        <div class="field"><div class="label">缺几个人？</div><div class="row" id="need"><button class="opt on" onclick="pick(this,'need')">缺 1</button><button class="opt" onclick="pick(this,'need')">缺 2</button><button class="opt" onclick="pick(this,'need')">缺 3</button><button class="opt" onclick="pick(this,'need')">缺 4+</button><button class="opt" onclick="pick(this,'need')">不限</button></div></div>
+        <div class="field"><div class="label">大概费用？</div><div class="row" id="cost"><button class="opt on" onclick="pick(this,'cost')">AA</button><button class="opt" onclick="pick(this,'cost')">免费</button><button class="opt" onclick="pick(this,'cost')">50 内</button><button class="opt" onclick="pick(this,'cost')">50-100</button><button class="opt" onclick="pick(this,'cost')">100-200</button></div></div>
+        <div class="field"><div class="label">想补一句什么？</div><textarea class="area" id="desc" maxlength="60" oninput="updatePreview()">娱乐麻将，不赌钱，缺一位，今晚能到就行。</textarea></div>
+        <div class="field"><div class="label">是否现在缺人？</div><div class="row"><button class="opt on" id="needNow" onclick="needNow(true)">是，放到缺人中</button><button class="opt" onclick="needNow(false)">不是，普通发局</button></div></div>
+      </div>
+
+      <div class="step">
+        <div class="step-title"><span class="num">3</span> 加几个标签</div>
+        <div class="row" id="tags"></div>
+      </div>
+
+      <div class="step">
+        <div class="step-title"><span class="num">4</span> 看看别人会看到什么</div>
+        <div class="preview">
+          <div class="card-head"><div class="person"><div class="avatar">我</div><div class="who">我<span> 喊了一局</span></div></div><div class="badge" id="pBadge">缺人中</div></div>
+          <div class="main"><div class="icon" id="pIcon">🀄</div><div class="body"><div class="card-title" id="pTitle">滨湖麻将缺一</div><div class="meta" id="pMeta">今天｜AA｜缺 1</div><div class="tags" id="pTags"></div></div></div>
+        </div>
+        <div class="rules">发布将消耗 1 张局票。成局且无投诉，可返还 1 张。虚假局、刷屏、违规内容会扣局票并限制发布。</div>
+      </div>
+
+      <div class="publish-actions"><button class="btn sec" onclick="showPage('home')">先不发</button><button class="btn pri" onclick="publishDemo()">确认发布</button></div>
+    </div>
+
+    
+<div class="page" id="hand">
+  <section class="hand-top">
+    <div class="hand-title">举手</div>
+    <div class="hand-sub">想去就举手，局头觉得合适会联系你。别乱点就行。</div>
+    <div class="hand-ticket">
+      <span>✋ 今天还能举 5 次手</span>
+      <span onclick="toast('正常回复会返还举手票，多次不回复会变少')">规则</span>
+    </div>
+  </section>
+
+  <div class="hand-tabs">
+    <button class="hand-tab on" id="handTabMine" onclick="switchHandPanel('mine')">我想去的</button>
+    <button class="hand-tab" id="handTabTodo" onclick="switchHandPanel('todo')">等我处理</button>
+  </div>
+
+  <div class="hand-panel on" id="handPanelMine">
+    <div class="card">
+      <div class="card-head">
+        <div class="person"><div class="avatar">我</div><div class="who">你举手了这个局</div></div>
+        <div class="badge">局头已查看</div>
+      </div>
+      <div class="main">
+        <div class="icon">🎲</div>
+        <div class="body">
+          <div class="card-title">滨湖麻将缺一</div>
+          <div class="meta">今晚 8:30｜茶室 AA｜缺 1 位</div>
+          <div class="status-line">
+            <span class="status-pill">已举手</span>
+            <span class="status-pill active">局头看过了</span>
+            <span class="status-pill">等联系</span>
+          </div>
+          <div class="note-box">你说：我 8:30 能到，不赌钱就行。</div>
+        </div>
+      </div>
+      <div class="actions">
+        <button class="ghost" onclick="toast('进入局详情')">看看详情</button>
+        <button class="ghost" onclick="toast('已取消举手，正式版会记录原因')">取消举手</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div class="person"><div class="avatar">我</div><div class="who">你举手了这个局</div></div>
+        <div class="badge">已联系</div>
+      </div>
+      <div class="main">
+        <div class="icon">🌙</div>
+        <div class="body">
+          <div class="card-title">南长街 KTV 缺 2 个</div>
+          <div class="meta">今晚 10:00｜人均 100-150</div>
+          <div class="status-line">
+            <span class="status-pill">已举手</span>
+            <span class="status-pill">局头看过了</span>
+            <span class="status-pill active">局头可能会联系你</span>
+          </div>
+          <div class="note-box">你说：单人来，可以唱歌，不劝酒就行。</div>
+        </div>
+      </div>
+      <div class="actions">
+        <button class="ghost" onclick="toast('进入局详情')">看看详情</button>
+        <button class="raise" onclick="toast('正式版这里进入联系状态')">等联系</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div class="person"><div class="avatar">我</div><div class="who">这个局结束了</div></div>
+        <div class="badge">待反馈</div>
+      </div>
+      <div class="main">
+        <div class="icon">👟</div>
+        <div class="body">
+          <div class="card-title">新体羽毛球差 2 人</div>
+          <div class="meta">昨天 19:00｜AA 场地</div>
+          <div class="status-line">
+            <span class="status-pill">已成局</span>
+            <span class="status-pill active">可以反馈</span>
+          </div>
+          <div class="note-box">你去了吗？反馈后会帮助系统判断局头和用户信用。</div>
+        </div>
+      </div>
+      <div class="actions">
+        <button class="ghost" onclick="toast('已记录：没去')">没去</button>
+        <button class="raise" onclick="toast('已记录：去了，举手票返还')">去了</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="hand-panel" id="handPanelTodo">
+    <div class="note-box">处理得越及时，你的局越容易被推荐。快开始、缺人中的局会排在前面。</div>
+
+    <div class="group-card">
+      <div class="group-title-row">
+        <div>
+          <div class="group-title">🎲 滨湖麻将缺一</div>
+          <div class="group-meta">今晚 8:30｜12 人举手｜缺 1 位</div>
+        </div>
+        <div class="badge">缺人中</div>
+      </div>
+
+      <div class="person-row">
+        <div class="person-line">
+          <div class="person-info"><div class="avatar">浩</div><div class="person-text"><div class="person-name">阿浩</div><div class="person-msg">我 8:30 能到，住附近。</div></div></div>
+        </div>
+        <div class="handle-actions">
+          <button class="handle-btn primary" onclick="toast('已标记：想拉他')">想拉他</button>
+          <button class="handle-btn green" onclick="toast('已标记：已联系')">已联系</button>
+          <button class="handle-btn" onclick="toast('已标记：暂不合适')">暂不合适</button>
+        </div>
+      </div>
+
+      <div class="person-row">
+        <div class="person-line">
+          <div class="person-info"><div class="avatar">鱼</div><div class="person-text"><div class="person-name">小鱼</div><div class="person-msg">可以 AA，不赌钱，新手。</div></div></div>
+        </div>
+        <div class="handle-actions">
+          <button class="handle-btn primary" onclick="toast('已标记：想拉她')">想拉她</button>
+          <button class="handle-btn green" onclick="toast('已标记：已联系')">已联系</button>
+          <button class="handle-btn" onclick="toast('已标记：暂不合适')">暂不合适</button>
+        </div>
+      </div>
+
+      <div class="person-row">
+        <div class="person-line">
+          <div class="person-info"><div class="avatar">L</div><div class="person-text"><div class="person-name">Leo</div><div class="person-msg">今晚有空，可以马上出发。</div></div></div>
+        </div>
+        <div class="handle-actions">
+          <button class="handle-btn primary" onclick="toast('已标记：想拉他')">想拉他</button>
+          <button class="handle-btn green" onclick="toast('已标记：已联系')">已联系</button>
+          <button class="handle-btn" onclick="toast('已标记：暂不合适')">暂不合适</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="group-card">
+      <div class="group-title-row">
+        <div>
+          <div class="group-title">🌙 南长街 KTV 缺 2 个</div>
+          <div class="group-meta">今晚 10:00｜8 人举手｜缺 2 位</div>
+        </div>
+        <div class="badge">快开了</div>
+      </div>
+
+      <div class="person-row">
+        <div class="person-line">
+          <div class="person-info"><div class="avatar">M</div><div class="person-text"><div class="person-name">Mia</div><div class="person-msg">单人来，不劝酒就行。</div></div></div>
+        </div>
+        <div class="handle-actions">
+          <button class="handle-btn primary" onclick="toast('已标记：想拉她')">想拉她</button>
+          <button class="handle-btn green" onclick="toast('已标记：已联系')">已联系</button>
+          <button class="handle-btn" onclick="toast('已标记：暂不合适')">暂不合适</button>
+        </div>
+      </div>
+
+      <div class="person-row">
+        <div class="person-line">
+          <div class="person-info"><div class="avatar">周</div><div class="person-text"><div class="person-name">老周</div><div class="person-msg">能到，预算没问题。</div></div></div>
+        </div>
+        <div class="handle-actions">
+          <button class="handle-btn primary" onclick="toast('已标记：想拉他')">想拉他</button>
+          <button class="handle-btn green" onclick="toast('已标记：已联系')">已联系</button>
+          <button class="handle-btn" onclick="toast('已标记：暂不合适')">暂不合适</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+    
+<div class="page" id="mine">
+  <section class="mine-top">
+    <div class="mine-row">
+      <div class="mine-avatar">杰</div>
+      <div>
+        <div class="mine-name">我的局牌</div>
+        <div class="mine-role">普通发布者</div>
+      </div>
+    </div>
+    <div class="mine-status">
+      <div class="stat">🎫 局票 3 张</div>
+      <div class="stat">✋ 举手票 5 次</div>
+      <div class="stat">状态正常</div>
+    </div>
+  </section>
+
+  <div class="quota-grid">
+    <div class="quota-card" onclick="toast('发一个局消耗 1 张，成局无投诉可返还')">
+      <div class="quota-label">发局机会</div>
+      <div class="quota-num">3</div>
+      <div class="quota-desc">发一个局消耗 1 张，成局可返还。</div>
+    </div>
+    <div class="quota-card" onclick="toast('想去再举手，正常回复可返还')">
+      <div class="quota-label">举手机会</div>
+      <div class="quota-num">5</div>
+      <div class="quota-desc">想去再举手，正常回复可返还。</div>
+    </div>
+  </div>
+
+  <section class="mine-module">
+    <div class="module-head">
+      <div class="module-title">我喊过的局</div>
+      <button class="module-more" onclick="showPage('publish')">再喊一局</button>
+    </div>
+
+    <div class="my-game">
+      <div class="my-game-title">
+        <div>
+          <div class="my-game-name">🎲 滨湖麻将缺一</div>
+          <div class="my-game-meta">今晚 8:30｜12 人举手｜已处理 8 人</div>
+        </div>
+        <div class="badge">组局中</div>
+      </div>
+      <div class="progress-wrap"><div class="progress-bar" style="width:66%"></div></div>
+      <div class="mine-actions">
+        <button class="mine-btn primary" onclick="showPage('hand');switchHandPanel('todo')">去处理</button>
+        <button class="mine-btn" onclick="toast('进入编辑局信息')">编辑</button>
+        <button class="mine-btn" onclick="toast('取消会记录原因，频繁取消会降权')">取消</button>
+      </div>
+    </div>
+
+    <div class="my-game">
+      <div class="my-game-title">
+        <div>
+          <div class="my-game-name">🌙 南长街 KTV 缺 2 个</div>
+          <div class="my-game-meta">今晚 10:00｜8 人举手｜已处理 3 人</div>
+        </div>
+        <div class="badge">快开了</div>
+      </div>
+      <div class="progress-wrap"><div class="progress-bar" style="width:38%"></div></div>
+      <div class="mine-actions">
+        <button class="mine-btn primary" onclick="showPage('hand');switchHandPanel('todo')">去处理</button>
+        <button class="mine-btn" onclick="toast('进入编辑局信息')">编辑</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="mine-module">
+    <div class="module-head">
+      <div class="module-title">我想去的局</div>
+      <button class="module-more" onclick="showPage('hand');switchHandPanel('mine')">查看</button>
+    </div>
+    <div class="note-box">3 个进行中｜1 个待反馈。局头联系后正常回复，举手票会返还。</div>
+  </section>
+
+  <section class="mine-module">
+    <div class="promo-card">
+      <div class="promo-kicker">认证局头</div>
+      <div class="promo-title">想经常发局？申请认证局头</div>
+      <div class="promo-sub">获得更多局票、更高曝光、置顶资格。处理及时、无投诉的局头会优先推荐。</div>
+      <button class="promo-btn" onclick="toast('认证局头申请入口，正式版展开资料审核')">了解认证</button>
+    </div>
+  </section>
+
+  <section class="mine-module">
+    <div class="module-head">
+      <div class="module-title">发局机会不够？</div>
+      <button class="module-more" onclick="toast('局票包价格后续配置')">看看局票包</button>
+    </div>
+    <div class="note-box">本月免费局票用完后，可以补几张局票，或者申请认证局头获得更多发局机会。</div>
+  </section>
+
+  <section class="mine-module">
+    <div class="module-head">
+      <div class="module-title">规则和反馈</div>
+    </div>
+    <div class="setting-list">
+      <div class="setting-item" onclick="toast('进入举报与反馈')">举报与反馈 <span>›</span></div>
+      <div class="setting-item" onclick="toast('进入规则说明')">规则说明 <span>›</span></div>
+      <div class="setting-item" onclick="toast('进入账号设置')">账号设置 <span>›</span></div>
+    </div>
+  </section>
+</div>
+
+  </div>
+
+  <div class="tabs">
+    <div class="tab active" id="tab-home" onclick="showPage('home')"><div class="ico">🏠</div><div>首页</div></div>
+    <div class="tab publish" id="tab-publish" onclick="showPage('publish')"><div class="ico">＋</div><div>发局</div></div>
+    <div class="tab" id="tab-hand" onclick="showPage('hand')"><div class="ico">✋</div><div>举手</div></div>
+    <div class="tab" id="tab-mine" onclick="showPage('mine')"><div class="ico">👤</div><div>我的</div></div>
+  </div>
+  <div class="toast" id="toast">已举手</div>
+</div>
+
+<script>
+const posts=[
+ {who:"阿杰",avatar:"杰",action:"喊了一局",icon:"🎲",title:"滨湖麻将缺一",meta:"今晚 8:30｜茶室 AA｜缺 1 位",badge:"缺人中",tags:["12 人举手","打牌","不赌钱","快成局"]},
+ {who:"小鱼",avatar:"鱼",action:"喊了一局",icon:"🌙",title:"南长街 KTV 缺 2 个",meta:"今晚 10:00｜人均 100-150",badge:"快开了",tags:["8 人举手","夜生活","单人可来","不劝酒"]},
+ {who:"Leo",avatar:"L",action:"发起了运动局",icon:"👟",title:"新体羽毛球差 2 人",meta:"明晚 7:00｜AA 场地",badge:"缺人中",tags:["5 人举手","运动","新手友好","缺队友"]},
+ {who:"卡卡",avatar:"卡",action:"约了一桌",icon:"✨",title:"宝可梦卡牌交流局",meta:"今天 15:00｜梁溪｜可新手",badge:"圈子",tags:["9 人举手","卡牌社交","不代抽","交换交流"]}
+];
+const subMap={cards:["麻将","掼蛋","斗地主","桌游","卡牌社交","剧本杀"],night:["KTV","清吧","夜宵","Livehouse","水烟"],sport:["羽毛球","台球","篮球","夜跑","健身","网球"],circle:["宠物聚会","钓鱼","车友会","三坑","卡牌社交","咖啡电影","Citywalk","摄影"]};
+const tagMap={cards:["不赌钱","娱乐局","新手可来","缺一位","茶室局","卡牌交流","不代抽","不炒价"],night:["不劝酒","预算透明","清吧","KTV","Livehouse","夜宵","单人可来"],sport:["新手友好","AA 场地","缺队友","固定局","低强度","下班局"],circle:["公开集合","同好友好","可拍照","新手可问","不涉及交易","轻社交","安全路线"]};
+const meta={cards:{icon:"🎲",label:"打牌",warn:"平台仅支持娱乐棋牌/桌游社交，禁止赌博、抽水、现金局。"},night:{icon:"🌙",label:"夜生活",warn:"涉及酒吧、水烟等场景仅限成年人参与，禁止拼酒、劝酒、擦边引流。"},sport:{icon:"👟",label:"运动",warn:"运动局请写清地点、强度和费用，量力参与，注意安全。"},circle:{icon:"✨",label:"圈子",warn:"兴趣圈子需使用公开集合点；车友会禁止飙车、危险驾驶，钓鱼需注意夜钓安全。"}};
+let state={cat:"cards",sub:"麻将",time:"今天",area:"滨湖",need:"缺 1",cost:"AA",needNow:true,tags:new Set(["不赌钱","娱乐局","新手可来"])};
+function renderFeed(){document.getElementById("feed").innerHTML=posts.map(p=>`<div class="card" onclick="toast('进入局详情：${p.title}')"><div class="card-head"><div class="person"><div class="avatar">${p.avatar}</div><div class="who">${p.who}<span> ${p.action}</span></div></div><div class="badge">${p.badge}</div></div><div class="main"><div class="icon">${p.icon}</div><div class="body"><div class="card-title">${p.title}</div><div class="meta">${p.meta}</div><div class="tags">${p.tags.map((t,i)=>`<span class="mini ${i==0?'hot':''}">${t}</span>`).join("")}</div></div></div><div class="actions" onclick="event.stopPropagation()"><button class="ghost" onclick="toast('先看看详情')">先看看</button><button class="raise" onclick="toast('已举手：${p.title}')">举手</button></div></div>`).join("")}
+function showPage(id){document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));document.querySelectorAll(".tab").forEach(t=>t.classList.remove("active"));document.getElementById(id).classList.add("active");document.getElementById("tab-"+id).classList.add("active"); if(id==="publish"){renderPublish();updatePreview()}}
+function toast(x){let t=document.getElementById("toast");t.textContent=x;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),1500)}
+function renderPublish(){document.getElementById("subtypes").innerHTML=subMap[state.cat].map(s=>`<button class="opt ${s===state.sub?'on':''}" onclick="pickSub(this)">${s}</button>`).join("");document.getElementById("tags").innerHTML=tagMap[state.cat].map(t=>`<button class="tag ${state.tags.has(t)?'on':''}" onclick="toggleTag(this)">${t}</button>`).join("");document.getElementById("warn").textContent=meta[state.cat].warn}
+function selectCat(btn){document.querySelectorAll(".type").forEach(b=>b.classList.remove("on"));btn.classList.add("on");state.cat=btn.dataset.cat;state.sub=subMap[state.cat][0];state.tags=new Set(tagMap[state.cat].slice(0,3));renderPublish();updatePreview()}
+function pickSub(btn){document.querySelectorAll("#subtypes .opt").forEach(b=>b.classList.remove("on"));btn.classList.add("on");state.sub=btn.textContent.trim();updatePreview()}
+function pick(btn,key){btn.parentElement.querySelectorAll(".opt").forEach(b=>b.classList.remove("on"));btn.classList.add("on");state[key]=btn.textContent.trim();updatePreview()}
+function needNow(v){state.needNow=v;event.target.parentElement.querySelectorAll(".opt").forEach(b=>b.classList.remove("on"));event.target.classList.add("on");updatePreview()}
+function toggleTag(btn){let t=btn.textContent.trim();if(state.tags.has(t)){state.tags.delete(t);btn.classList.remove("on")}else{state.tags.add(t);btn.classList.add("on")}updatePreview()}
+
+function pickDateTime(){
+  const d=document.getElementById("dateInput").value;
+  const t=document.getElementById("timeInput").value;
+  if(d && t){state.time=`${d} ${t}`}
+  else if(d){state.time=d}
+  else if(t){state.time=t}
+  updatePreview()
+}
+
+function updatePreview(){let n=state.need.replace(/\s/g,"");let title=`${state.area}${state.sub}${n==="不限"?"组局":n}`;if(state.cat==="sport")title=`${state.area}${state.sub}${n==="不限"?"找搭子":n.replace("缺","差 ")}`;if(state.cat==="circle")title=`${state.area}${state.sub}${n==="不限"?"组局":"找搭子"}`;if(state.cat==="night")title=`${state.area}${state.sub}${n==="不限"?"组局":n.replace("缺","缺 ")}`;document.getElementById("pIcon").textContent=meta[state.cat].icon;document.getElementById("pTitle").textContent=title;document.getElementById("pMeta").textContent=`${state.time}｜${state.cost}｜${state.need}`;document.getElementById("pBadge").textContent=state.needNow?"缺人中":meta[state.cat].label;document.getElementById("pTags").innerHTML=[...state.tags].map((t,i)=>`<span class="mini ${i==0?'hot':''}">${t}</span>`).join("")}
+function publishDemo(){toast("已发布：消耗 1 张局票");setTimeout(()=>showPage("home"),700)}
+
+function initDateTime(){
+  const now=new Date();
+  const yyyy=now.getFullYear();
+  const mm=String(now.getMonth()+1).padStart(2,'0');
+  const dd=String(now.getDate()).padStart(2,'0');
+  document.getElementById("dateInput").value=`${yyyy}-${mm}-${dd}`;
+  document.getElementById("timeInput").value="20:30";
+  state.time=`${yyyy}-${mm}-${dd} 20:30`;
+}
+
+
+function switchHandPanel(type){
+  document.getElementById("handTabMine").classList.toggle("on", type==="mine");
+  document.getElementById("handTabTodo").classList.toggle("on", type==="todo");
+  document.getElementById("handPanelMine").classList.toggle("on", type==="mine");
+  document.getElementById("handPanelTodo").classList.toggle("on", type==="todo");
+}
+
+renderFeed();renderPublish();initDateTime();updatePreview();
+
+(function(){
+  var ua = navigator.userAgent.toLowerCase();
+  if(ua.indexOf('micromessenger') !== -1){
+    var n = document.getElementById('wechatShareNote');
+    if(n){ n.classList.add('show'); setTimeout(function(){n.classList.remove('show')}, 1600); }
+  }
+})();
+</script>
+</body>
+</html>
